@@ -1,0 +1,32 @@
+{
+  "name": "@zhuyan-tech/use-firecrawl",
+  "version": "0.1.0",
+  "description": "Search the web and scrape pages into clean markdown with the Firecrawl API — query-based discovery, single-URL extraction including public PDFs, driven by curl with a vault-stored API key.",
+  "keywords": [
+    "penguin-plugin",
+    "penguinharness",
+    "skills"
+  ],
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Prism-Shadow",
+    "url": "https://github.com/Prism-Shadow"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZhuYanTech/scimate-plugins.git",
+    "directory": "plugins/use-firecrawl"
+  },
+  "files": [
+    "icon.svg",
+    "skills",
+    "hooks",
+    "ifaces.json",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "homepage": "https://github.com/ZhuYanTech/scimate-plugins/tree/main/plugins/use-firecrawl",
+  "publishConfig": {
+    "access": "public"
+  }
+}

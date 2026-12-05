@@ -1,0 +1,32 @@
+name: Plugin staging
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm install --global npm@11.20.0
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify:vendor && npm test
+      - run: npm run pack:plugins -- packs/one
+      - run: npm run pack:plugins -- packs/two && diff -rq packs/one packs/two
+      - run: npm run stage:check -- packs/one site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: plugin-staging
+          path: |
+            packs/one/
+            site/
+          if-no-files-found: error

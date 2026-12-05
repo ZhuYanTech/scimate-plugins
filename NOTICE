@@ -1,0 +1,11 @@
+SciMate Plugins
+Distribution and adaptations maintained by ZhuYanTech.
+
+The validator, manifest and archive utilities, and index builder sources retained under
+vendor/ are from the Apache-2.0 PenguinHarness Plugin Index by Prism-Shadow, commit
+0cf394a38cf6de48c206795ae31b97acb4415fe3.
+https://github.com/Prism-Shadow/penguin-harness-plugins/tree/0cf394a38cf6de48c206795ae31b97acb4415fe3
+ZhuYanTech changed the workspace manifests, package selection and release workflow.
+
+The source and modifications for each reissued plugin are listed in its own NOTICE.
+The RSI workbench carries the upstream BSD-3-Clause and ISC texts in its vendored parser bundles.

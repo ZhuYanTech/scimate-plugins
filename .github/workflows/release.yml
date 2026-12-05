@@ -1,0 +1,128 @@
+name: Plugin release
+on:
+  push:
+    tags: ["plugins-v*"]
+permissions: {}
+concurrency:
+  group: scimate-plugin-release
+  cancel-in-progress: false
+jobs:
+  pack:
+    if: github.ref_protected && github.repository == 'ZhuYanTech/scimate-plugins'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tag and reviewed branch
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^plugins-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - run: npm install --global npm@11.20.0
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify:vendor && npm test
+      - run: npm run pack:plugins -- packs/one
+      - run: npm run pack:plugins -- packs/two && diff -rq packs/one packs/two
+      - run: npm run stage:check -- packs/one site
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-plugin-packs
+          path: packs/one/
+          if-no-files-found: error
+  npm:
+    needs: pack
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+      - run: npm install --global npm@11.20.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pinned-plugin-packs
+          path: packs
+      - run: npm run release:plugins -- packs
+  index:
+    needs: npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      index_hash: ${{ steps.hash.outputs.index_hash }}
+      market_hash: ${{ steps.hash.outputs.market_hash }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.22.3
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: pinned-plugin-packs
+          path: packs
+      - name: Read back exact metadata and bytes anonymously
+        shell: bash
+        run: |
+          set -euo pipefail
+          for delay in 0 5 10 20 40; do
+            sleep "$delay"
+            if npm run index:publish -- packs site; then exit 0; fi
+          done
+          exit 1
+      - id: hash
+        run: |
+          echo "index_hash=$(sha256sum site/index/v1/index.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "market_hash=$(sha256sum site/index/v1/market.json | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: site
+  deploy:
+    needs: index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+        id: publish
+      - name: Read back the deployed catalogue
+        env:
+          INDEX_HASH: ${{ needs.index.outputs.index_hash }}
+          MARKET_HASH: ${{ needs.index.outputs.market_hash }}
+        run: |
+          set -euo pipefail
+          base=https://zhuyantech.github.io/scimate-plugins/index/v1
+          for delay in 0 5 10 20 40; do
+            sleep "$delay"
+            if curl -fsS "$base/index.json" -o index.json &&
+               curl -fsS "$base/market.json" -o market.json &&
+               printf '%s  index.json\n%s  market.json\n' "$INDEX_HASH" "$MARKET_HASH" | sha256sum --check; then
+              exit 0
+            fi
+          done
+          exit 1

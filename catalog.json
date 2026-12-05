@@ -1,0 +1,121 @@
+[
+  {
+    "id": "a2ui",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/a2ui"
+    ],
+    "title": "A2UI Interactive Answers",
+    "titleZh": "A2UI 交互式回答",
+    "descriptionZh": "让模型输出更易读的富文本组件：选项、表单、分步操作、提示框、Mermaid 图、由数据绘制的基础统计图（折线、面积、柱状、饼图、散点、直方图或仪表），以及基于这些统计图构建的一眼可读的小组件（天气卡片、用仪表展示额度余量、预算或任务进度的指标面板、系统资源面板），外加实时时钟与倒计时，以围栏代码块的形式写在普通 Markdown 回复里，Web App 用自己的组件渲染，其他界面显示为纯文本；用户的选择以普通文字填入输入框。附带中英文的 STE 风格写作规则、两个把天气查询和系统快照直接生成组件块的脚本，以及一个检查脚本：发送前校验每个组件、给草稿打分并打印自审清单。",
+    "categories": [
+      "office-productivity"
+    ]
+  },
+  {
+    "id": "continual-learning",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/continual-learning"
+    ],
+    "title": "Continual Learning",
+    "titleZh": "持续学习",
+    "descriptionZh": "持续学习：一个 stop hook，刚结束的任务跑了超过 30 个完成的轮次时，就把该任务的浓缩摘录交给一个后台子会话，由它把值得沉淀的发现写进 Agent 自己的 Skill。",
+    "categories": [
+      "office-productivity"
+    ]
+  },
+  {
+    "id": "default-rsi-toolkit",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/default-rsi-toolkit"
+    ],
+    "title": "Default RSI Toolkit",
+    "titleZh": "默认自进化工具包",
+    "descriptionZh": "默认 RSI 工具包：试跑、反思、提升。",
+    "categories": [
+      "rsi"
+    ]
+  },
+  {
+    "id": "reading-desk",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/reading-desk"
+    ],
+    "title": "Reading Desk",
+    "titleZh": "阅读工作台",
+    "descriptionZh": "导入本地 EPUB、DOCX、Markdown 和文本书籍，按章节阅读、添加批注，在下次打开时接着读。",
+    "categories": [
+      "utilities"
+    ]
+  },
+  {
+    "id": "rsi-workbench",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/rsi-workbench"
+    ],
+    "title": "Self-Evolution Workbench",
+    "titleZh": "自进化工作台",
+    "descriptionZh": "默认 Agent 的自进化工作台：在应用窗口里管理这个 Agent 的 Benchmark——手动创建、用 AI 设计并校准、导入与导出——并一键发起评估与优化，任务作为你的对话出现在侧栏；附带 benchmark-design 与 agent-evaluation 两个 Skill，RSI 工具包的优化循环以这些测量为准。",
+    "categories": [
+      "rsi"
+    ]
+  },
+  {
+    "id": "skill-porting",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/skill-porting"
+    ],
+    "title": "External Plugin Porting",
+    "titleZh": "外部插件移植",
+    "descriptionZh": "审阅每个文件后从外部生态移植：把 Skill 装进本 Agent 的 agent_state/skills/（Claude Code 插件市场、Codex 插件仓库、skills.sh 注册名、GitHub 仓库、本地文件夹），或把整个插件（Codex 或 Claude Code 插件、Skill 仓库、GitHub 仓库中的文件夹）转成 PenguinHarness 插件包，用 penguin plugin install 装到服务端，或把其他编码 Agent（Claude Code、Codex、DeepSeek Harness、Qoder、Qwen Code、WorkBuddy）整体迁移成新的 Agent，用 penguin agent import 导入。",
+    "categories": [
+      "ai-app-development"
+    ]
+  },
+  {
+    "id": "use-firecrawl",
+    "provider": "zhuyantech",
+    "collection": "official",
+    "upstreamAuthors": [
+      "Prism-Shadow <https://github.com/Prism-Shadow>"
+    ],
+    "legacyNames": [
+      "@penguinharness/use-firecrawl"
+    ],
+    "title": "Firecrawl Search",
+    "titleZh": "Firecrawl 搜索",
+    "descriptionZh": "用 Firecrawl 做网络搜索与页面抓取。",
+    "categories": [
+      "office-productivity"
+    ]
+  }
+]
