@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { indexBase, integrityOf, packedFile, productionRegistry, publicReadback, verifiedPacks } from "./catalog.mjs";
+import { indexBase, integrityOf, packedFile, productionRegistry, publisher, publicReadback, verifiedPacks } from "./catalog.mjs";
 
 const json = (data) => JSON.stringify(data, null, 2) + "\n";
 const assetField = { "ifaces.json": "ifaces", "icon.svg": "icon", "README.md": "readme" };
@@ -28,7 +28,7 @@ export async function publishIndex({
       ...curated,
       name: pkg.name, version: pkg.version, description: pkg.description, license: pkg.license,
       repository: "https://github.com/ZhuYanTech/scimate-plugins",
-      authors: ["ZhuYanTech"], integrity, channels: [{ kind: "npm", url }],
+      authors: [...entry.upstreamAuthors], integrity, channels: [{ kind: "npm", url }],
       ...(pkg.keywords?.length ? { keywords: pkg.keywords } : {}),
     };
     for (const asset of assets) {
@@ -54,7 +54,8 @@ export async function publishIndex({
       }
       continue;
     }
-    if (!row.name?.startsWith("@zhuyan-tech/") || row.provider !== "zhuyantech" ||
+    if (!row.name?.startsWith("@zhuyan-tech/") || row.publisher !== publisher ||
+        (row.provider !== "penguin" && row.provider !== "zhuyantech") ||
         await publicReadback(row, registry) === null) {
       throw new Error("Prior catalogue row is not verifiable: " + row.name + "@" + row.version);
     }
@@ -66,6 +67,7 @@ export async function publishIndex({
   await writeFile(path.join(output, "market.json"), json({
     schema: 1,
     updated,
+    publisher,
     hero: [rows[0].name],
     selected: rows.slice(0, packs.length).map((entry) => entry.name),
     plugins: {},

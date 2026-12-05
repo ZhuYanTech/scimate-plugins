@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
 import assert from "node:assert/strict";
-import { verifiedPacks } from "./catalog.mjs";
+import { integrityOf, publisher, readJson, verifiedPacks } from "./catalog.mjs";
 import { publishIndex } from "./publish-index.mjs";
 
 const packsDir = path.resolve(process.argv[2] ?? "packs");
@@ -44,10 +44,28 @@ try {
   await assert.rejects(publishIndex({ packsDir, siteDir: dummy, registry }), /tarball integrity mismatch/);
   await assert.rejects(readFile(path.join(dummy, "index/v1/index.json")), { code: "ENOENT" });
   corrupt = false;
-  const rows = await publishIndex({ packsDir, siteDir, registry });
+  await publishIndex({ packsDir, siteDir, registry });
+  const rows = await readJson(path.join(siteDir, "index", "v1", "index.json"));
+  const market = await readJson(path.join(siteDir, "index", "v1", "market.json"));
   assert.equal(rows.length, packs.length);
-  assert.equal(calls.length, 2 + packs.length * 2);
-  console.log(rows.length + " isolated packages read back; changed bytes prevented index creation");
+  assert.equal(market.publisher, publisher);
+  assert.deepEqual(market.selected, rows.map((row) => row.name));
+  assert.ok(market.hero.every((name) => market.selected.includes(name)));
+  for (const pack of packs) {
+    const row = rows.find(({ name, version }) => name === pack.name && version === pack.version);
+    assert.equal(row.provider, pack.entry.provider);
+    assert.equal(row.publisher, publisher);
+    assert.deepEqual(row.authors, pack.entry.upstreamAuthors);
+    assert.deepEqual(row.upstreamAuthors, pack.entry.upstreamAuthors);
+    assert.deepEqual(row.legacyNames, pack.entry.legacyNames);
+    assert.equal(row.integrity, pack.integrity);
+    assert.equal(row.channels[0].kind, "npm");
+    assert.equal(new URL(row.channels[0].url).origin, registry.origin);
+    const bytes = await (await fetch(row.channels[0].url)).arrayBuffer();
+    assert.equal(integrityOf(Buffer.from(bytes)), pack.integrity);
+  }
+  assert.equal(calls.length, 2 + packs.length * 3);
+  console.log(rows.length + " packages, supplier and publisher read back from both JSON files; changed bytes prevented index creation");
   if (serve) {
     console.log(new URL("/index/v1/index.json", registry).href);
     await once(server, "close");

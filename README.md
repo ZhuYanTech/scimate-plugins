@@ -3,7 +3,7 @@
 SciMate 从同源的 [插件索引](https://zhuyantech.github.io/scimate-plugins/index/v1/index.json) 和 [插件市场](https://zhuyantech.github.io/scimate-plugins/index/v1/market.json) 读取已发布版本。源代码候选可在网络隔离的分发路径中演练。
 
 - `plugins/` 是审核过的源码。包名采用 `@zhuyan-tech/<id>`，首次正式版本为 `0.1.0`。`catalog.json` 保存旧包名、原作者、分类和双语展示字段。宿主的库内 ID 继续使用末段 `<id>`。
-- `collection: official` 是有源码许可证明的上游官方插件，经 ZhuYanTech 重打包后使用 `provider: zhuyantech`。社区插件单独用 `collection: community`，须逐项核对发布权、代码、素材、数据和依赖，当前批次只有官方来源。索引中的原作者另列在 `upstreamAuthors`。
+- `provider` 表示原供应方。首批七个已核验插件来自 Penguin，使用 `provider: penguin`；`publisher: ZhuYanTech` 表示在自有 npm 和 Pages 提供归档与目录。作者沿用上游，在 `authors` 与 `upstreamAuthors` 中保留。市场 JSON 的 `publisher` 表示目录发行方，单个插件的来源从索引读取。社区插件单独用 `collection: community`，须逐项核对发布权、代码、素材、数据和依赖。
 - `vendor/` 是上游 Apache-2.0 索引源码快照，固定提交为 `0cf394a38cf6de48c206795ae31b97acb4415fe3`。当前发布链复用其名称、SPDX 和 npm 通道校验代码。上游目录清单、工作流与作品的原始下载地址留在上游仓库。各包许可证和来源见 [NOTICE](NOTICE)。
 - RSI 工作台带原仓自带的示例基准，外部基准数据留在各自来源。重打包保持插件 ID、技能、工作台标识和内容自身的日期版本。
 

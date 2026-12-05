@@ -10,6 +10,7 @@ export const root = fileURLToPath(new URL("../", import.meta.url));
 export const productionRegistry = "https://registry.npmjs.org";
 export const indexBase = "https://zhuyantech.github.io/scimate-plugins/index/v1/";
 export const npmTag = "scimate-candidate";
+export const publisher = "ZhuYanTech";
 export const integrityOf = (bytes) => "sha512-" + createHash("sha512").update(bytes).digest("base64");
 export const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 
@@ -24,11 +25,18 @@ export async function catalog() {
     seen.add(id);
     const dir = path.join(root, "plugins", id);
     const pkg = await readJson(path.join(dir, "package.json"));
+    const penguinSource = entry.collection === "official" &&
+      entry.legacyNames?.includes("@penguinharness/" + id);
     if (!isPackageName(pkg.name) || pkg.name !== "@zhuyan-tech/" + id ||
         !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(pkg.version) ||
         pkg.private === true || checkLicense(pkg.license) !== null ||
         (entry.collection !== "official" && entry.collection !== "community") ||
-        entry.provider !== "zhuyantech" || !entry.upstreamAuthors?.length ||
+        (entry.provider !== "penguin" && entry.provider !== "zhuyantech") ||
+        (penguinSource && entry.provider !== "penguin") ||
+        (entry.provider === "penguin" && !penguinSource) ||
+        entry.publisher !== publisher || !Array.isArray(entry.upstreamAuthors) ||
+        entry.upstreamAuthors.length === 0 ||
+        !entry.upstreamAuthors.every((author) => typeof author === "string" && author.trim() !== "") ||
         !pkg.repository?.url?.startsWith("git+https://github.com/ZhuYanTech/scimate-plugins.git")) {
       throw new Error("Unapproved package metadata for " + id);
     }
