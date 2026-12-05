@@ -25,8 +25,9 @@ export async function catalog() {
     seen.add(id);
     const dir = path.join(root, "plugins", id);
     const pkg = await readJson(path.join(dir, "package.json"));
+    const legacyNames = entry.legacyNames;
     const penguinSource = entry.collection === "official" &&
-      entry.legacyNames?.includes("@penguinharness/" + id);
+      Array.isArray(legacyNames) && legacyNames.includes("@penguinharness/" + id);
     if (!isPackageName(pkg.name) || pkg.name !== "@zhuyan-tech/" + id ||
         !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(pkg.version) ||
         pkg.private === true || checkLicense(pkg.license) !== null ||
@@ -34,6 +35,7 @@ export async function catalog() {
         (entry.provider !== "penguin" && entry.provider !== "zhuyantech") ||
         (penguinSource && entry.provider !== "penguin") ||
         (entry.provider === "penguin" && !penguinSource) ||
+        (legacyNames !== undefined && (!Array.isArray(legacyNames) || !legacyNames.every(isPackageName))) ||
         entry.publisher !== publisher || !Array.isArray(entry.upstreamAuthors) ||
         entry.upstreamAuthors.length === 0 ||
         !entry.upstreamAuthors.every((author) => typeof author === "string" && author.trim() !== "") ||

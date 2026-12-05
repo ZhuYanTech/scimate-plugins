@@ -53,6 +53,7 @@ try {
   assert.ok(market.hero.every((name) => market.selected.includes(name)));
   for (const pack of packs) {
     const row = rows.find(({ name, version }) => name === pack.name && version === pack.version);
+    assert.ok(row, "Missing index row for " + pack.name + "@" + pack.version);
     assert.equal(row.provider, pack.entry.provider);
     assert.equal(row.publisher, publisher);
     assert.deepEqual(row.authors, pack.entry.upstreamAuthors);
