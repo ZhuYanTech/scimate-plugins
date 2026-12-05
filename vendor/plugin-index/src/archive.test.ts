@@ -34,13 +34,30 @@ const FILES = {
   "λ/unicode.txt": "unicode\n",
 };
 
-/** GNU tar's verbose listing: mode, owner, size, date, path — per line. */
+/** An independent tar reader validates the logical paths, including pax paths. */
 function listing(bytes: Buffer): string[] {
   const file = path.join(workDir, `listing-${(seq += 1)}.tar`);
   fs.writeFileSync(file, bytes);
-  return execFileSync("tar", ["--numeric-owner", "--utc", "-tvf", file], { encoding: "utf8" })
+  return execFileSync("tar", ["-tf", file], { encoding: "utf8" })
     .trim()
     .split("\n");
+}
+
+function regularHeaders(bytes: Buffer) {
+  const octal = (start: number, length: number) =>
+    Number.parseInt(bytes.toString("ascii", start, start + length), 8);
+  const headers = [];
+  for (let offset = 0; bytes[offset] !== 0; ) {
+    const size = octal(offset + 124, 12);
+    if (bytes[offset + 156] === 0 || bytes[offset + 156] === 48) {
+      headers.push([
+        octal(offset + 100, 8), octal(offset + 108, 8),
+        octal(offset + 116, 8), octal(offset + 136, 12),
+      ]);
+    }
+    offset += 512 + Math.ceil(size / 512) * 512;
+  }
+  return headers;
 }
 
 describe("the archiver", () => {
@@ -56,20 +73,18 @@ describe("the archiver", () => {
 
   it("is a tar that tar reads: sorted, epoch, root, 0755 for what executes and 0644 otherwise", async () => {
     const files = await filesUnder(tree(FILES), "package");
-    const lines = listing(await packTar(files));
-    expect(lines.map((l) => l.split(/\s+/).slice(5).join(" "))).toEqual([
+    const bytes = await packTar(files);
+    const paths = listing(bytes);
+    expect(paths).toEqual([
       "package/dist/index.js",
       `package/${LONG}`,
       "package/package.json",
       "package/vendor/x64/bin/tool",
       "package/λ/unicode.txt",
     ]);
-    for (const line of lines) {
-      const [mode, owner, , date] = line.split(/\s+/);
-      expect(owner).toBe("0/0");
-      expect(date).toBe("1970-01-01");
-      expect(mode).toBe(line.endsWith("/tool") ? "-rwxr-xr-x" : "-rw-r--r--");
-    }
+    expect(regularHeaders(bytes)).toEqual(
+      paths.map((file) => [file.endsWith("/tool") ? 0o755 : 0o644, 0, 0, 0]),
+    );
   });
 
   it("leaves symlinks out", async () => {

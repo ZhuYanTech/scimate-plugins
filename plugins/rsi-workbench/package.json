@@ -61,7 +61,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && vite build && node scripts/copy-format.mjs && penguin-gen-ifaces --project tsconfig.json --sources src --out ifaces.json"
+    "build": "tsup && vite build && node scripts/copy-notices.mjs && node scripts/copy-format.mjs && penguin-gen-ifaces --project tsconfig.json --sources src --out ifaces.json"
   },
   "devDependencies": {
     "@prismshadow/penguin-core": "0.2.19",
