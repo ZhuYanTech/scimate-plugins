@@ -20,6 +20,7 @@ export default defineConfig({
     outDir: here("./workbenches/benchmark/ui"),
     emptyOutDir: true,
     sourcemap: false,
+    license: { fileName: "licenses/dependencies.json" },
     // Hashed names; the same sources build the same bytes, which `npm pack` twice relies on.
     assetsDir: "assets",
     // Every asset inline, as a data URI in the file that names it: an install copies a
