@@ -14,17 +14,22 @@ for (const { pkg, dir } of await catalog()) {
   const [pack] = JSON.parse(execFileSync("npm", [
     "pack", "--ignore-scripts", "--json", "--pack-destination", directory,
   ], { cwd: dir, env: sourceEpoch }));
-  for (const file of ["ifaces.json", "LICENSE", "NOTICE"]) {
+  const required = ["ifaces.json", "LICENSE", "NOTICE"];
+  if (pkg.name === "@zhuyan-tech/rsi-workbench") {
+    const ui = "workbenches/benchmark/ui/";
+    required.push(ui + "index.html", ...[
+      "dependencies.json", "katex.txt", "katex-fonts-OFL.txt", "lucide.txt", "octicons.txt", "penguin-ui.txt", "tailwindcss.txt",
+    ].map((name) => ui + "licenses/" + name));
+  }
+  for (const file of required) {
     if (!pack.files.some((entry) => entry.path === file)) {
       throw new Error(pkg.name + " is missing " + file + " from its archive");
     }
   }
   const file = path.join(directory, pack.filename);
   const table = JSON.parse(packedFile(file, "ifaces.json"));
-  if (!Array.isArray(table.plugin?.modules) || table.plugin.modules.length === 0 ||
-      (pkg.name.endsWith("/rsi-workbench") &&
-        !pack.files.some((entry) => entry.path === "workbenches/benchmark/ui/index.html"))) {
-    throw new Error(pkg.name + " lacks its usable plugin declaration or workbench UI");
+  if (!Array.isArray(table.plugin?.modules) || table.plugin.modules.length === 0) {
+    throw new Error(pkg.name + " lacks its usable plugin declaration");
   }
   const integrity = integrityOf(await readFile(file));
   if (pack.integrity !== integrity) throw new Error(pkg.name + " npm pack integrity mismatch");
