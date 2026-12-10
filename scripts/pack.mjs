@@ -18,7 +18,7 @@ for (const { pkg, dir } of await catalog()) {
   if (pkg.name === "@zhuyan-tech/rsi-workbench") {
     const ui = "workbenches/benchmark/ui/";
     required.push(ui + "index.html", ...[
-      "dependencies.json", "katex.txt", "lucide.txt", "octicons.txt", "penguin-ui.txt", "tailwindcss.txt",
+      "dependencies.json", "katex.txt", "katex-fonts-OFL.txt", "lucide.txt", "octicons.txt", "penguin-ui.txt", "tailwindcss.txt",
     ].map((name) => ui + "licenses/" + name));
   }
   for (const file of required) {

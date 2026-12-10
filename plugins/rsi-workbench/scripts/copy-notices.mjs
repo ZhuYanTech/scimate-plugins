@@ -16,6 +16,7 @@ for (const dep of dependencies) {
 await Promise.all([
   writeFile(listFile, JSON.stringify(dependencies, null, 2) + "\n"),
   copyFile(new URL("../LICENSE", ui), new URL("penguin-ui.txt", output)),
+  copyFile(new URL("katex-fonts-OFL.txt", import.meta.url), new URL("katex-fonts-OFL.txt", output)),
   copyFile(new URL("LICENSE", import.meta.resolve("tailwindcss/package.json")), new URL("tailwindcss.txt", output)),
   cp(new URL("./assets/LICENSES/", ui), output, { recursive: true }),
 ]);
